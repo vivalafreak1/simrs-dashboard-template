@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital Admin Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script
+      src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"
+      onload="window.lucideLoaded=true; if(window.initLucide) window.initLucide();"
+    ></script>
+    <script>
+      window.initLucide = function () {
+        if (window.lucide) lucide.createIcons();
+      };
+      document.addEventListener("DOMContentLoaded", function () {
+        if (window.lucideLoaded) window.initLucide();
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style type="text/tailwindcss">
+      :root {
+        --primary: #0ea5e9; /* Medical Blue/Sky */
+        --primary-hover: #0284c7;
+        --foreground: #0f172a;
+        --secondary: #64748b;
+        --muted: #f1f5f9;
+        --border: #e2e8f0;
+        --card-grey: #f8fafc;
+        --success: #10b981;
+        --error: #ef4444;
+        --warning: #f59e0b;
+        --font-sans: "Lexend Deca", sans-serif;
+      }
+      @theme inline {
+        --color-primary: var(--primary);
+        --color-primary-hover: var(--primary-hover);
+        --color-foreground: var(--foreground);
+        --color-secondary: var(--secondary);
+        --color-muted: var(--muted);
+        --color-border: var(--border);
+        --color-card-grey: var(--card-grey);
+        --color-success: var(--success);
+        --color-error: var(--error);
+        --color-warning: var(--warning);
+        --font-sans: var(--font-sans);
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    </style>
+  </head>
+  <body class="font-sans bg-white min-h-screen">
+    <!-- Sidebar Overlay -->
+    <div
+      id="sidebar-overlay"
+      class="fixed inset-0 bg-black/80 z-40 lg:hidden hidden"
+      onclick="toggleSidebar()"
+    ></div>
+
+    <div class="flex h-screen bg-muted overflow-hidden">
+      <!-- Sidebar -->
+      <aside
+        id="sidebar"
+        class="flex flex-col w-[280px] h-screen fixed left-0 z-50 bg-white border-r border-border transform -translate-x-full lg:translate-x-0 transition-transform duration-300"
+      >
+        <div
+          class="flex items-center justify-between border-b border-border h-[90px] px-6 gap-3"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center"
+            >
+              <i data-lucide="activity" class="w-6 h-6 text-primary"></i>
+            </div>
+            <h1 class="font-bold text-xl tracking-tight text-foreground">
+              MediCore
+            </h1>
+          </div>
+          <button
+            title="test"
+            onclick="toggleSidebar()"
+            class="lg:hidden size-10 flex bg-white rounded-full items-center justify-center ring-1 ring-border cursor-pointer text-secondary"
+          >
+            <i data-lucide="x" class="size-5"></i>
+          </button>
+        </div>
+
+        <nav class="flex flex-col p-5 gap-6 overflow-y-auto flex-1">
+          <div class="flex flex-col gap-2">
+            <h3
+              class="font-semibold text-xs text-secondary uppercase tracking-wider px-4 mb-2"
+            >
+              Main
+            </h3>
+
+            <!-- Dashboard Link (Inactive) -->
+            <a href="dashboard.html" class="group cursor-pointer">
+              <div
+                class="flex items-center rounded-2xl px-4 py-3.5 gap-3 hover:bg-muted transition-all"
+              >
+                <i
+                  data-lucide="layout-grid"
+                  class="size-5 text-secondary group-hover:text-foreground"
+                ></i>
+                <span
+                  class="font-medium text-secondary group-hover:text-foreground"
+                  >Dashboard</span
+                >
+              </div>
+            </a>
+
+            <!-- Patients Link (Active) -->
+            <a href="patients.html" class="group active cursor-pointer">
+              <div
+                class="flex items-center rounded-2xl px-4 py-3.5 gap-3 group-[.active]:bg-primary/10 hover:bg-muted transition-all"
+              >
+                <i
+                  data-lucide="users"
+                  class="size-5 text-secondary group-[.active]:text-primary"
+                ></i>
+                <span
+                  class="font-medium text-secondary group-[.active]:font-semibold group-[.active]:text-primary"
+                  >Patients</span
+                >
+              </div>
+            </a>
+
+            <!-- Doctors Link (Inactive) -->
+            <a href="doctors.html" class="group cursor-pointer">
+              <div
+                class="flex items-center rounded-2xl px-4 py-3.5 gap-3 hover:bg-muted transition-all"
+              >
+                <i
+                  data-lucide="stethoscope"
+                  class="size-5 text-secondary group-hover:text-foreground"
+                ></i>
+                <span
+                  class="font-medium text-secondary group-hover:text-foreground"
+                  >Doctors</span
+                >
+              </div>
+            </a>
+
+            <!-- Pharmacy Link (Inactive) -->
+            <a href="pharmacy.html" class="group cursor-pointer">
+              <div
+                class="flex items-center rounded-2xl px-4 py-3.5 gap-3 hover:bg-muted transition-all"
+              >
+                <i
+                  data-lucide="pill"
+                  class="size-5 text-secondary group-hover:text-foreground"
+                ></i>
+                <span
+                  class="font-medium text-secondary group-hover:text-foreground"
+                  >Pharmacy</span
+                >
+              </div>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-2 mt-auto">
+            <h3
+              class="font-semibold text-xs text-secondary uppercase tracking-wider px-4 mb-2"
+            >
+              System
+            </h3>
+            <a href="#" class="group cursor-pointer">
+              <div
+                class="flex items-center rounded-2xl px-4 py-3.5 gap-3 hover:bg-muted transition-all"
+              >
+                <i
+                  data-lucide="settings"
+                  class="size-5 text-secondary group-hover:text-foreground"
+                ></i>
+                <span
+                  class="font-medium text-secondary group-hover:text-foreground"
+                  >Settings</span
+                >
+              </div>
+            </a>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main
+        class="flex-1 lg:ml-[280px] flex flex-col bg-muted min-h-screen overflow-hidden"
+      >
+        <!-- Header -->
+        <header
+          class="flex items-center justify-between h-[90px] bg-white border-b border-border px-5 md:px-8 z-20 shrink-0"
+        >
+          <div class="flex items-center gap-4">
+            <button
+              title="test"
+              onclick="toggleSidebar()"
+              class="lg:hidden size-11 flex items-center justify-center rounded-xl ring-1 ring-border cursor-pointer bg-white text-secondary hover:text-foreground"
+            >
+              <i data-lucide="menu" class="size-6"></i>
+            </button>
+            <div class="hidden md:flex flex-col">
+              <h2 class="font-bold text-2xl text-foreground">
+                Patient Details
+              </h2>
+              <p class="text-secondary text-sm">Welcome back, Dr. House</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Add Medicine Button (Hidden in Patient View, could be replaced or removed, but keeping structure) -->
+            <button
+              title="test"
+              class="hidden md:flex items-center gap-2 bg-white text-foreground border border-border px-4 py-2.5 rounded-xl font-bold hover:bg-muted transition-colors cursor-pointer mr-2"
+            >
+              <i data-lucide="printer" class="size-4 text-secondary"></i>
+              Print Record
+            </button>
+
+            <button
+              title="test"
+              onclick="openSearchModal()"
+              class="size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary hover:text-primary transition-all cursor-pointer bg-white text-secondary"
+            >
+              <i data-lucide="search" class="size-5"></i>
+            </button>
+            <button
+              title="test"
+              class="size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary hover:text-primary transition-all cursor-pointer bg-white text-secondary relative"
+            >
+              <i data-lucide="bell" class="size-5"></i>
+              <span
+                class="absolute top-2.5 right-2.5 size-2 bg-error rounded-full ring-2 ring-white"
+              ></span>
+            </button>
+            <div
+              class="hidden md:flex items-center gap-3 pl-4 border-l border-border ml-2"
+            >
+              <div class="text-right">
+                <p class="font-bold text-sm text-foreground">
+                  Dr. Gregory House
+                </p>
+                <p class="text-secondary text-xs font-medium">
+                  Head of Diagnostics
+                </p>
+              </div>
+              <img
+                title="test"
+                src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop"
+                class="size-11 rounded-full object-cover ring-2 ring-border"
+              />
+            </div>
+          </div>
+        </header>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-5 md:p-8">
+          <!-- Back Button Row -->
+          <div class="flex items-center justify-between mb-6">
+            <button
+              title="test"
+              class="flex items-center gap-2 text-secondary hover:text-primary font-bold transition-colors cursor-pointer group bg-white px-4 py-2 rounded-xl border border-border shadow-sm"
+            >
+              <i
+                data-lucide="arrow-left"
+                class="size-4 group-hover:-translate-x-1 transition-transform"
+              ></i>
+              <span>Back to Patients List</span>
+            </button>
+            <div class="flex gap-2">
+              <span
+                class="px-3 py-1.5 bg-success/10 text-success text-xs font-bold rounded-full border border-success/20 flex items-center gap-2"
+              >
+                <span
+                  class="w-2 h-2 rounded-full bg-success animate-pulse"
+                ></span>
+                Active Patient
+              </span>
+            </div>
+          </div>
+
+          <!-- Main Layout: 2 Columns (Profile Left, History Right) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <!-- Left Column: Patient Profile Card -->
+            <div class="lg:col-span-1 flex flex-col gap-6">
+              <div
+                class="bg-white border border-border rounded-3xl p-6 shadow-sm relative overflow-hidden"
+              >
+                <!-- Background Decoration -->
+                <div
+                  class="absolute top-0 left-0 w-full h-24 bg-gradient-to-r from-primary/10 to-primary/5 z-0"
+                ></div>
+
+                <div
+                  class="relative z-10 flex flex-col items-center text-center mt-4"
+                >
+                  <div class="relative">
+                    <img
+                      title="test"
+                      src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=400&fit=crop"
+                      class="size-28 rounded-full object-cover ring-4 ring-white shadow-lg mb-4"
+                    />
+                    <button
+                      title="test"
+                      class="absolute bottom-4 right-0 bg-white p-1.5 rounded-full shadow-md border border-border text-secondary hover:text-primary cursor-pointer"
+                    >
+                      <i data-lucide="camera" class="size-4"></i>
+                    </button>
+                  </div>
+
+                  <h3 class="font-bold text-2xl text-foreground">
+                    Sarah Jenkins
+                  </h3>
+                  <p class="text-secondary text-sm font-mono mb-4">
+                    ID: #PAT-8839
+                  </p>
+
+                  <div
+                    class="flex flex-wrap justify-center gap-2 mb-6 w-full px-2"
+                  >
+                    <span
+                      class="px-3 py-1 bg-muted text-secondary text-xs font-bold rounded-lg border border-border"
+                      >34 Years</span
+                    >
+                    <span
+                      class="px-3 py-1 bg-muted text-secondary text-xs font-bold rounded-lg border border-border"
+                      >Female</span
+                    >
+                    <span
+                      class="px-3 py-1 bg-muted text-secondary text-xs font-bold rounded-lg border border-border"
+                      >A+ Blood</span
+                    >
+                  </div>
+
+                  <!-- Vitals Grid -->
+                  <div class="grid grid-cols-3 gap-2 w-full mb-6">
+                    <div
+                      class="p-3 bg-card-grey border border-border rounded-2xl flex flex-col items-center justify-center gap-1"
+                    >
+                      <i
+                        data-lucide="weight"
+                        class="size-4 text-primary mb-1"
+                      ></i>
+                      <p
+                        class="text-[10px] text-secondary uppercase font-bold tracking-wide"
+                      >
+                        Weight
+                      </p>
+                      <p class="text-sm font-bold text-foreground">62kg</p>
+                    </div>
+                    <div
+                      class="p-3 bg-card-grey border border-border rounded-2xl flex flex-col items-center justify-center gap-1"
+                    >
+                      <i
+                        data-lucide="ruler"
+                        class="size-4 text-primary mb-1"
+                      ></i>
+                      <p
+                        class="text-[10px] text-secondary uppercase font-bold tracking-wide"
+                      >
+                        Height
+                      </p>
+                      <p class="text-sm font-bold text-foreground">168cm</p>
+                    </div>
+                    <div
+                      class="p-3 bg-card-grey border border-border rounded-2xl flex flex-col items-center justify-center gap-1"
+                    >
+                      <i
+                        data-lucide="droplet"
+                        class="size-4 text-error mb-1"
+                      ></i>
+                      <p
+                        class="text-[10px] text-secondary uppercase font-bold tracking-wide"
+                      >
+                        Glucose
+                      </p>
+                      <p class="text-sm font-bold text-foreground">98mg</p>
+                    </div>
+                  </div>
+
+                  <!-- Allergies Section -->
+                  <div
+                    class="w-full text-left bg-muted/30 p-4 rounded-2xl border border-border/50"
+                  >
+                    <div class="flex items-center gap-2 mb-3">
+                      <i
+                        data-lucide="alert-triangle"
+                        class="size-4 text-warning"
+                      ></i>
+                      <p class="text-sm font-bold text-foreground">
+                        Allergies & Alerts
+                      </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-error/10 text-error text-xs font-bold rounded-lg border border-error/20"
+                      >
+                        <span class="size-1.5 bg-error rounded-full"></span>
+                        Penicillin
+                      </span>
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-warning/10 text-warning text-xs font-bold rounded-lg border border-warning/20"
+                      >
+                        <span class="size-1.5 bg-warning rounded-full"></span>
+                        Peanuts
+                      </span>
+                      <span
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-muted text-secondary text-xs font-bold rounded-lg border border-border"
+                      >
+                        Latex
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div
+                    class="w-full mt-6 pt-6 border-t border-border flex gap-3"
+                  >
+                    <button
+                      title="test"
+                      class="flex-1 py-2.5 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <i data-lucide="message-square" class="size-4"></i>
+                      Message
+                    </button>
+                    <button
+                      title="test"
+                      class="flex-1 py-2.5 border border-border text-foreground bg-white rounded-xl font-bold text-sm hover:bg-muted transition-all cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <i data-lucide="edit-3" class="size-4"></i> Edit
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Contacts -->
+              <div
+                class="bg-white border border-border rounded-3xl p-6 shadow-sm"
+              >
+                <h4
+                  class="font-bold text-foreground mb-4 text-sm uppercase tracking-wide"
+                >
+                  Contact Information
+                </h4>
+                <div class="flex flex-col gap-4">
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="size-9 rounded-full bg-muted flex items-center justify-center text-secondary"
+                    >
+                      <i data-lucide="phone" class="size-4"></i>
+                    </div>
+                    <div>
+                      <p class="text-xs text-secondary font-medium">
+                        Phone Number
+                      </p>
+                      <p class="text-sm font-bold text-foreground">
+                        +1 (555) 019-2834
+                      </p>
+                    </div>
+                    <button
+                      title="test"
+                      class="ml-auto text-primary hover:bg-primary/10 p-1.5 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <i data-lucide="copy" class="size-4"></i>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="size-9 rounded-full bg-muted flex items-center justify-center text-secondary"
+                    >
+                      <i data-lucide="mail" class="size-4"></i>
+                    </div>
+                    <div>
+                      <p class="text-xs text-secondary font-medium">
+                        Email Address
+                      </p>
+                      <p class="text-sm font-bold text-foreground">
+                        sarah.j@example.com
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="size-9 rounded-full bg-muted flex items-center justify-center text-secondary"
+                    >
+                      <i data-lucide="map-pin" class="size-4"></i>
+                    </div>
+                    <div>
+                      <p class="text-xs text-secondary font-medium">
+                        Home Address
+                      </p>
+                      <p class="text-sm font-bold text-foreground">
+                        124 Maple Ave, Springfield
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Medical History Timeline -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+              <div
+                class="bg-white border border-border rounded-3xl p-6 shadow-sm h-full flex flex-col"
+              >
+                <div class="flex items-center justify-between mb-8">
+                  <div class="flex items-center gap-3">
+                    <div class="p-2 bg-primary/10 rounded-lg text-primary">
+                      <i data-lucide="history" class="size-5"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-foreground">
+                      Medical History
+                    </h3>
+                  </div>
+                  <div class="flex gap-2">
+                    <select
+                      title="test"
+                      class="bg-muted border border-border text-sm rounded-lg px-3 py-1.5 font-medium text-secondary focus:outline-none cursor-pointer"
+                    >
+                      <option>All Records</option>
+                      <option>Consultations</option>
+                      <option>Lab Results</option>
+                    </select>
+                    <button
+                      title="test"
+                      class="text-primary text-sm font-bold hover:underline px-2"
+                    >
+                      View Full Log
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Timeline Container -->
+                <div class="relative pl-4 space-y-8 flex-1">
+                  <!-- Vertical Line -->
+                  <div
+                    class="absolute left-[27px] top-2 bottom-0 w-0.5 bg-border/60"
+                  ></div>
+
+                  <!-- Timeline Item 1 -->
+                  <div class="relative pl-10 group">
+                    <!-- Dot -->
+                    <div
+                      class="absolute left-5 top-1.5 size-4 rounded-full bg-error ring-4 ring-white shadow-sm z-10 group-hover:scale-110 transition-transform"
+                    ></div>
+
+                    <div
+                      class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-2"
+                    >
+                      <div>
+                        <span
+                          class="inline-block px-2 py-0.5 rounded bg-muted text-xs font-bold text-secondary mb-1"
+                          >Oct 24, 2024</span
+                        >
+                        <h4
+                          class="font-bold text-lg text-foreground group-hover:text-primary transition-colors"
+                        >
+                          Viral Upper Respiratory Infection
+                        </h4>
+                      </div>
+                      <span
+                        class="px-3 py-1 rounded-full bg-muted border border-border text-xs font-bold text-secondary"
+                        >Consultation</span
+                      >
+                    </div>
+
+                    <div
+                      class="bg-card-grey rounded-2xl p-4 border border-border/50"
+                    >
+                      <p class="text-secondary text-sm leading-relaxed mb-3">
+                        Patient presented with dry cough, low-grade fever
+                        (99.8°F), and fatigue. Lung auscultation clear. Rapid
+                        strep test negative. Prescribed rest, fluids, and OTC
+                        cough suppressants.
+                      </p>
+                      <div
+                        class="flex items-center justify-between pt-3 border-t border-border/50"
+                      >
+                        <div class="flex items-center gap-2">
+                          <img
+                            title="test"
+                            src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop"
+                            class="size-6 rounded-full ring-1 ring-border"
+                          />
+                          <span class="text-xs font-bold text-foreground"
+                            >Dr. Gregory House</span
+                          >
+                        </div>
+                        <div class="flex gap-2">
+                          <button
+                            title="test"
+                            class="p-1.5 rounded-lg hover:bg-white text-secondary hover:text-primary transition-colors cursor-pointer"
+                            title="Download Report"
+                          >
+                            <i data-lucide="file-text" class="size-4"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Timeline Item 2 -->
+                  <div class="relative pl-10 group">
+                    <div
+                      class="absolute left-5 top-1.5 size-4 rounded-full bg-success ring-4 ring-white shadow-sm z-10 group-hover:scale-110 transition-transform"
+                    ></div>
+
+                    <div
+                      class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-2"
+                    >
+                      <div>
+                        <span
+                          class="inline-block px-2 py-0.5 rounded bg-muted text-xs font-bold text-secondary mb-1"
+                          >Aug 12, 2024</span
+                        >
+                        <h4
+                          class="font-bold text-lg text-foreground group-hover:text-primary transition-colors"
+                        >
+                          Annual Physical Examination
+                        </h4>
+                      </div>
+                      <span
+                        class="px-3 py-1 rounded-full bg-muted border border-border text-xs font-bold text-secondary"
+                        >Checkup</span
+                      >
+                    </div>
+
+                    <div
+                      class="bg-card-grey rounded-2xl p-4 border border-border/50"
+                    >
+                      <p class="text-secondary text-sm leading-relaxed mb-3">
+                        Routine annual physical. Vitals stable. BP 118/75. Blood
+                        work ordered for cholesterol and glucose monitoring.
+                        Patient reports increased exercise activity.
+                      </p>
+                      <div
+                        class="flex items-center justify-between pt-3 border-t border-border/50"
+                      >
+                        <div class="flex items-center gap-2">
+                          <div
+                            class="size-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-[10px] font-bold"
+                          >
+                            LC
+                          </div>
+                          <span class="text-xs font-bold text-foreground"
+                            >Dr. Lisa Cuddy</span
+                          >
+                        </div>
+                        <button
+                          title="test"
+                          class="text-xs font-bold text-primary hover:underline"
+                        >
+                          View Lab Results
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Timeline Item 3 -->
+                  <div class="relative pl-10 group">
+                    <div
+                      class="absolute left-5 top-1.5 size-4 rounded-full bg-warning ring-4 ring-white shadow-sm z-10 group-hover:scale-110 transition-transform"
+                    ></div>
+
+                    <div
+                      class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-2"
+                    >
+                      <div>
+                        <span
+                          class="inline-block px-2 py-0.5 rounded bg-muted text-xs font-bold text-secondary mb-1"
+                          >Mar 15, 2024</span
+                        >
+                        <h4
+                          class="font-bold text-lg text-foreground group-hover:text-primary transition-colors"
+                        >
+                          Dermatology Consult
+                        </h4>
+                      </div>
+                      <span
+                        class="px-3 py-1 rounded-full bg-muted border border-border text-xs font-bold text-secondary"
+                        >Specialist</span
+                      >
+                    </div>
+
+                    <div
+                      class="bg-card-grey rounded-2xl p-4 border border-border/50"
+                    >
+                      <p class="text-secondary text-sm leading-relaxed mb-3">
+                        Evaluation of rash on left forearm. Diagnosed as contact
+                        dermatitis. Prescribed topical hydrocortisone cream.
+                        Resolved within 5 days.
+                      </p>
+                      <div
+                        class="flex items-center justify-between pt-3 border-t border-border/50"
+                      >
+                        <div class="flex items-center gap-2">
+                          <div
+                            class="size-6 rounded-full bg-warning/10 flex items-center justify-center text-warning text-[10px] font-bold"
+                          >
+                            JW
+                          </div>
+                          <span class="text-xs font-bold text-foreground"
+                            >Dr. James Wilson</span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Section: Prescriptions List -->
+          <div
+            class="bg-white border border-border rounded-3xl shadow-sm overflow-hidden flex flex-col"
+          >
+            <div
+              class="p-6 border-b border-border flex flex-col sm:flex-row justify-between items-center gap-4"
+            >
+              <div class="flex items-center gap-3">
+                <div class="p-2 bg-success/10 rounded-lg text-success">
+                  <i data-lucide="pill" class="size-5"></i>
+                </div>
+                <h3 class="font-bold text-lg text-foreground">
+                  Active Prescriptions
+                </h3>
+                <span
+                  class="bg-muted text-secondary text-xs font-bold px-2 py-1 rounded-md"
+                  >3 Active</span
+                >
+              </div>
+              <button
+                title="test"
+                class="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all cursor-pointer"
+              >
+                <i data-lucide="plus" class="size-4"></i> Add Prescription
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[700px]">
+                <thead>
+                  <tr
+                    class="bg-muted/50 border-b border-border text-xs uppercase tracking-wider text-secondary"
+                  >
+                    <th class="p-5 font-bold">Medication</th>
+                    <th class="p-5 font-bold">Dosage & Frequency</th>
+                    <th class="p-5 font-bold">Prescribed By</th>
+                    <th class="p-5 font-bold">Duration</th>
+                    <th class="p-5 font-bold text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                  <tr class="group hover:bg-muted/30 transition-colors">
+                    <td class="p-5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="size-9 bg-primary/10 rounded-lg flex items-center justify-center text-primary"
+                        >
+                          <i data-lucide="tablets" class="size-5"></i>
+                        </div>
+                        <div>
+                          <p class="font-bold text-foreground text-sm">
+                            Amoxicillin
+                          </p>
+                          <p class="text-xs text-secondary">Antibiotic</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-5">
+                      <span class="font-medium text-foreground text-sm"
+                        >500mg</span
+                      >
+                      <span class="text-xs text-secondary block"
+                        >Take 1 tablet every 8 hours</span
+                      >
+                    </td>
+                    <td class="p-5">
+                      <div class="flex items-center gap-2">
+                        <img
+                          title="test"
+                          src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop"
+                          class="size-6 rounded-full ring-1 ring-border"
+                        />
+                        <span class="text-sm font-medium text-secondary"
+                          >Dr. House</span
+                        >
+                      </div>
+                    </td>
+                    <td class="p-5">
+                      <div class="flex flex-col gap-1">
+                        <span class="text-sm font-bold text-foreground"
+                          >7 Days</span
+                        >
+                        <span class="text-xs text-secondary"
+                          >Ends: Oct 31, 2024</span
+                        >
+                      </div>
+                    </td>
+                    <td class="p-5 text-right">
+                      <span
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-success/10 text-success border border-success/20"
+                      >
+                        Active
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr class="group hover:bg-muted/30 transition-colors">
+                    <td class="p-5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="size-9 bg-warning/10 rounded-lg flex items-center justify-center text-warning"
+                        >
+                          <i data-lucide="sun" class="size-5"></i>
+                        </div>
+                        <div>
+                          <p class="font-bold text-foreground text-sm">
+                            Vitamin D3
+                          </p>
+                          <p class="text-xs text-secondary">Supplement</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-5">
+                      <span class="font-medium text-foreground text-sm"
+                        >1000 IU</span
+                      >
+                      <span class="text-xs text-secondary block"
+                        >Take 1 tablet daily with food</span
+                      >
+                    </td>
+                    <td class="p-5">
+                      <div class="flex items-center gap-2">
+                        <div
+                          class="size-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-[10px] font-bold"
+                        >
+                          LC
+                        </div>
+                        <span class="text-sm font-medium text-secondary"
+                          >Dr. Cuddy</span
+                        >
+                      </div>
+                    </td>
+                    <td class="p-5">
+                      <div class="flex flex-col gap-1">
+                        <span class="text-sm font-bold text-foreground"
+                          >Ongoing</span
+                        >
+                        <span class="text-xs text-secondary"
+                          >Review: Dec 2024</span
+                        >
+                      </div>
+                    </td>
+                    <td class="p-5 text-right">
+                      <span
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-success/10 text-success border border-success/20"
+                      >
+                        Active
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr
+                    class="group hover:bg-muted/30 transition-colors opacity-60"
+                  >
+                    <td class="p-5">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="size-9 bg-secondary/10 rounded-lg flex items-center justify-center text-secondary"
+                        >
+                          <i data-lucide="bandage" class="size-5"></i>
+                        </div>
+                        <div>
+                          <p class="font-bold text-foreground text-sm">
+                            Hydrocortisone Cream
+                          </p>
+                          <p class="text-xs text-secondary">Topical</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-5">
+                      <span class="font-medium text-foreground text-sm"
+                        >1%</span
+                      >
+                      <span class="text-xs text-secondary block"
+                        >Apply to affected area twice daily</span
+                      >
+                    </td>
+                    <td class="p-5">
+                      <div class="flex items-center gap-2">
+                        <div
+                          class="size-6 rounded-full bg-warning/10 flex items-center justify-center text-warning text-[10px] font-bold"
+                        >
+                          JW
+                        </div>
+                        <span class="text-sm font-medium text-secondary"
+                          >Dr. Wilson</span
+                        >
+                      </div>
+                    </td>
+                    <td class="p-5">
+                      <div class="flex flex-col gap-1">
+                        <span class="text-sm font-bold text-foreground"
+                          >5 Days</span
+                        >
+                        <span class="text-xs text-secondary"
+                          >Ended: Mar 20, 2024</span
+                        >
+                      </div>
+                    </td>
+                    <td class="p-5 text-right">
+                      <span
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-muted text-secondary border border-border"
+                      >
+                        Completed
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Search Modal -->
+    <div
+      id="search-modal"
+      class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-3xl w-full max-w-2xl max-h-[80vh] overflow-hidden shadow-2xl flex flex-col"
+      >
+        <div class="p-4 border-b border-border">
+          <div
+            class="flex items-center gap-3 bg-muted rounded-xl px-4 ring-1 ring-transparent focus-within:ring-primary transition-all"
+          >
+            <i data-lucide="search" class="size-5 text-secondary"></i>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Search patients, doctors, or medicines..."
+              class="flex-1 py-3 bg-transparent outline-none text-foreground placeholder:text-secondary/60"
+            />
+            <button
+              title="test"
+              onclick="closeSearchModal()"
+              class="p-1 rounded-md hover:bg-white cursor-pointer"
+            >
+              <i data-lucide="x" class="size-4 text-secondary"></i>
+            </button>
+          </div>
+        </div>
+        <div class="p-4 overflow-y-auto">
+          <p
+            class="text-xs font-bold text-secondary uppercase tracking-wider mb-3 px-2"
+          >
+            Quick Access
+          </p>
+          <div class="flex flex-col gap-2">
+            <a
+              href="#"
+              class="flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-all group"
+            >
+              <div
+                class="size-10 bg-primary/10 rounded-xl flex items-center justify-center group-hover:bg-white transition-colors"
+              >
+                <i data-lucide="user" class="size-5 text-primary"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-medium truncate text-foreground">
+                  Patient Admissions
+                </p>
+                <p class="text-sm text-secondary truncate">Recent check-ins</p>
+              </div>
+            </a>
+            <a
+              href="#"
+              class="flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-all group"
+            >
+              <div
+                class="size-10 bg-success/10 rounded-xl flex items-center justify-center group-hover:bg-white transition-colors"
+              >
+                <i data-lucide="file-text" class="size-5 text-success"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-medium truncate text-foreground">Lab Reports</p>
+                <p class="text-sm text-secondary truncate">Pending review</p>
+              </div>
+            </a>
+            <a
+              href="#"
+              class="flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-all group"
+            >
+              <div
+                class="size-10 bg-warning/10 rounded-xl flex items-center justify-center group-hover:bg-white transition-colors"
+              >
+                <i data-lucide="pill" class="size-5 text-warning"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-medium truncate text-foreground">
+                  Pharmacy Inventory
+                </p>
+                <p class="text-sm text-secondary truncate">Stock management</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Restock Action Modal (Hidden by default) -->
+    <div
+      id="restock-modal"
+      class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl p-6 text-center"
+      >
+        <div
+          class="size-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 text-primary"
+        >
+          <i data-lucide="package-plus" class="size-7"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2 text-foreground">Restock Request</h3>
+        <p class="text-secondary text-sm mb-6">
+          Confirm restock order for
+          <span id="restock-item-name" class="font-semibold text-foreground"
+            >Medicine</span
+          >? Current stock:
+          <span id="restock-count" class="font-mono bg-muted px-1 rounded"
+            >0</span
+          >
+        </p>
+
+        <div class="flex gap-3">
+          <button
+            title="test"
+            onclick="closeRestockModal()"
+            class="flex-1 py-3 rounded-xl font-semibold text-secondary hover:bg-muted transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            title="test"
+            onclick="confirmRestock()"
+            class="flex-1 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover shadow-lg shadow-primary/30 transition-all cursor-pointer"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Not Found Modal -->
+    <div
+      id="page-not-found-modal"
+      class="fixed inset-0 bg-black/50 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl"
+      >
+        <div
+          class="size-14 bg-muted rounded-full flex items-center justify-center mx-auto mb-4"
+        >
+          <i data-lucide="file-warning" class="size-7 text-secondary"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2 text-foreground">
+          Page Not Connected
+        </h3>
+        <p class="text-secondary text-sm mb-6">
+          This demo only includes the Dashboard Overview. Other pages are
+          placeholders.
+        </p>
+        <button
+          title="test"
+          onclick="document.getElementById('page-not-found-modal').classList.add('hidden')"
+          class="w-full py-3 bg-foreground text-white rounded-xl font-bold cursor-pointer hover:opacity-90 transition-opacity"
+        >
+          Understood
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // 1. Sidebar Toggle
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
+        sidebar.classList.toggle("-translate-x-full");
+        overlay.classList.toggle("hidden");
+      }
+
+      // 2. Search Modal
+      function openSearchModal() {
+        const modal = document.getElementById("search-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => document.getElementById("search-input").focus(), 100);
+      }
+
+      function closeSearchModal() {
+        const modal = document.getElementById("search-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      // Close search on click outside
+      document
+        .getElementById("search-modal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeSearchModal();
+        });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeSearchModal();
+          closeRestockModal();
+          document
+            .getElementById("page-not-found-modal")
+            .classList.add("hidden");
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+          e.preventDefault();
+          openSearchModal();
+        }
+      });
+
+      // 3. Restock Modal Logic
+      function showRestockModal(name, count) {
+        document.getElementById("restock-item-name").textContent = name;
+        document.getElementById("restock-count").textContent = count;
+        const modal = document.getElementById("restock-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function closeRestockModal() {
+        const modal = document.getElementById("restock-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function confirmRestock() {
+        closeRestockModal();
+        showToast("Restock request sent successfully", "success");
+      }
+
+      // 4. Toast Notification
+      function showToast(msg, type = "success") {
+        document.getElementById("toast")?.remove();
+        const t = document.createElement("div");
+        t.id = "toast";
+        const bgClass = type === "success" ? "bg-foreground" : "bg-error";
+        const icon = type === "success" ? "check-circle" : "alert-circle";
+
+        t.className = `fixed top-4 right-4 ${bgClass} text-white px-5 py-3 rounded-xl z-[200] transition-all duration-300 opacity-0 translate-y-[-20px] shadow-xl flex items-center gap-3 font-medium`;
+        t.innerHTML = `<i data-lucide="${icon}" class="size-5"></i><span>${msg}</span>`;
+
+        document.body.appendChild(t);
+        lucide.createIcons();
+
+        requestAnimationFrame(() => {
+          t.classList.remove("opacity-0", "translate-y-[-20px]");
+          t.classList.add("opacity-100", "translate-y-0");
+        });
+
+        setTimeout(() => {
+          t.classList.add("opacity-0", "translate-y-[-20px]");
+          t.classList.remove("opacity-100", "translate-y-0");
+          setTimeout(() => t.remove(), 300);
+        }, 3000);
+      }
+
+      // 5. Initialize Chart
+      document.addEventListener("DOMContentLoaded", function () {
+        // Links handling
+        document.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", function (e) {
+            if (this.getAttribute("href") === "#") {
+              e.preventDefault();
+              if (!this.classList.contains("active")) {
+                // Don't show modal for current active page
+                document
+                  .getElementById("page-not-found-modal")
+                  .classList.remove("hidden");
+              }
+            }
+          });
+        });
+
+        const chartCanvas = document.getElementById("visitsChart");
+        if (chartCanvas) {
+          const ctx = chartCanvas.getContext("2d");
+
+          // Gradient for the chart
+          const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+          gradient.addColorStop(0, "rgba(14, 165, 233, 0.2)"); // Primary color low opacity
+          gradient.addColorStop(1, "rgba(14, 165, 233, 0)");
+
+          new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+              datasets: [
+                {
+                  label: "Patient Visits",
+                  data: [120, 145, 132, 190, 210, 180, 150],
+                  borderColor: "#0EA5E9",
+                  backgroundColor: gradient,
+                  borderWidth: 3,
+                  pointBackgroundColor: "#ffffff",
+                  pointBorderColor: "#0EA5E9",
+                  pointBorderWidth: 2,
+                  pointRadius: 4,
+                  pointHoverRadius: 6,
+                  fill: true,
+                  tension: 0.4,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: "#0F172A",
+                  padding: 12,
+                  titleFont: { family: "'Lexend Deca', sans-serif", size: 13 },
+                  bodyFont: { family: "'Lexend Deca', sans-serif", size: 13 },
+                  cornerRadius: 10,
+                  displayColors: false,
+                },
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  grid: { color: "#F1F5F9", drawBorder: false },
+                  ticks: {
+                    font: { family: "'Lexend Deca', sans-serif" },
+                    color: "#64748B",
+                  },
+                },
+                x: {
+                  grid: { display: false },
+                  ticks: {
+                    font: { family: "'Lexend Deca', sans-serif" },
+                    color: "#64748B",
+                  },
+                },
+              },
+            },
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

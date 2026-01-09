@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital Admin Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script
+      src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"
+      onload="window.lucideLoaded=true; if(window.initLucide) window.initLucide();"
+    ></script>
+    <script>
+      window.initLucide = function () {
+        if (window.lucide) lucide.createIcons();
+      };
+      document.addEventListener("DOMContentLoaded", function () {
+        if (window.lucideLoaded) window.initLucide();
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style type="text/tailwindcss">
+      :root {
+        --primary: #0ea5e9; /* Medical Blue/Sky */
+        --primary-hover: #0284c7;
+        --foreground: #0f172a;
+        --secondary: #64748b;
+        --muted: #f1f5f9;
+        --border: #e2e8f0;
+        --card-grey: #f8fafc;
+        --success: #10b981;
+        --error: #ef4444;
+        --warning: #f59e0b;
+        --font-sans: "Lexend Deca", sans-serif;
+      }
+      @theme inline {
+        --color-primary: var(--primary);
+        --color-primary-hover: var(--primary-hover);
+        --color-foreground: var(--foreground);
+        --color-secondary: var(--secondary);
+        --color-muted: var(--muted);
+        --color-border: var(--border);
+        --color-card-grey: var(--card-grey);
+        --color-success: var(--success);
+        --color-error: var(--error);
+        --color-warning: var(--warning);
+        --font-sans: var(--font-sans);
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    </style>
+  </head>
+  <body class="font-sans bg-white min-h-screen">
+    <!-- Sidebar Overlay -->
+    <div
+      id="sidebar-overlay"
+      class="fixed inset-0 bg-black/80 z-40 lg:hidden hidden"
+      onclick="toggleSidebar()"
+    ></div>
+
+    <div class="flex h-screen bg-muted overflow-hidden">
+      <!-- Sidebar -->
+      <aside
+        id="sidebar"
+        class="flex flex-col w-[280px] h-screen fixed left-0 z-50 bg-white border-r border-border transform -translate-x-full lg:translate-x-0 transition-transform duration-300"
+      >
+        <div
+          class="flex items-center justify-between border-b border-border h-[90px] px-6 gap-3"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center"
+            >
+              <i data-lucide="activity" class="w-6 h-6 text-primary"></i>
+            </div>
+            <h1 class="font-bold text-xl tracking-tight text-foreground">
+              MediCore
+            </h1>
+          </div>
+          <button
+            title="test"
+            onclick="toggleSidebar()"
+            class="lg:hidden size-10 flex bg-white rounded-full items-center justify-center ring-1 ring-border cursor-pointer text-secondary"
+          >
+            <i data-lucide="x" class="size-5"></i>
+          </button>
+        </div>
+
+        <nav class="flex flex-col p-5 gap-6 overflow-y-auto flex-1">
+          <div class="flex flex-col gap-2">
+            <h3
+              class="font-semibold text-xs text-secondary uppercase tracking-wider px-4 mb-2"
+            >
+              Main
+            </h3>
+
+            <!-- Dashboard Link (Inactive) -->
+            <a href="dashboard.html" class="group cursor-pointer">
+              <div
+                class="flex items-center rounded-2xl px-4 py-3.5 gap-3 hover:bg-muted transition-all"
+              >
+                <i
+                  data-lucide="layout-grid"
+                  class="size-5 text-secondary group-hover:text-foreground"
+                ></i>
+                <span
+                  class="font-medium text-secondary group-hover:text-foreground"
+                  >Dashboard</span
+                >
+              </div>
+            </a>
+
+            <!-- Patients Link (Inactive) -->
+            <a href="patients.html" class="group cursor-pointer">
+              <div
+                class="flex items-center rounded-2xl px-4 py-3.5 gap-3 hover:bg-muted transition-all"
+              >
+                <i
+                  data-lucide="users"
+                  class="size-5 text-secondary group-hover:text-foreground"
+                ></i>
+                <span
+                  class="font-medium text-secondary group-hover:text-foreground"
+                  >Patients</span
+                >
+              </div>
+            </a>
+
+            <!-- Doctors Link (Active) -->
+            <a href="doctors.html" class="group active cursor-pointer">
+              <div
+                class="flex items-center rounded-2xl px-4 py-3.5 gap-3 group-[.active]:bg-primary/10 hover:bg-muted transition-all"
+              >
+                <i
+                  data-lucide="stethoscope"
+                  class="size-5 text-secondary group-[.active]:text-primary"
+                ></i>
+                <span
+                  class="font-medium text-secondary group-[.active]:font-semibold group-[.active]:text-primary"
+                  >Doctors</span
+                >
+              </div>
+            </a>
+
+            <a href="pharmacy.html" class="group cursor-pointer">
+              <div
+                class="flex items-center rounded-2xl px-4 py-3.5 gap-3 hover:bg-muted transition-all"
+              >
+                <i
+                  data-lucide="pill"
+                  class="size-5 text-secondary group-hover:text-foreground"
+                ></i>
+                <span
+                  class="font-medium text-secondary group-hover:text-foreground"
+                  >Pharmacy</span
+                >
+              </div>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-2 mt-auto">
+            <h3
+              class="font-semibold text-xs text-secondary uppercase tracking-wider px-4 mb-2"
+            >
+              System
+            </h3>
+            <a href="#" class="group cursor-pointer">
+              <div
+                class="flex items-center rounded-2xl px-4 py-3.5 gap-3 hover:bg-muted transition-all"
+              >
+                <i
+                  data-lucide="settings"
+                  class="size-5 text-secondary group-hover:text-foreground"
+                ></i>
+                <span
+                  class="font-medium text-secondary group-hover:text-foreground"
+                  >Settings</span
+                >
+              </div>
+            </a>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main
+        class="flex-1 lg:ml-[280px] flex flex-col bg-muted min-h-screen overflow-hidden"
+      >
+        <!-- Header -->
+        <header
+          class="flex items-center justify-between h-[90px] bg-white border-b border-border px-5 md:px-8 z-20 shrink-0"
+        >
+          <div class="flex items-center gap-4">
+            <button
+              title="test"
+              onclick="toggleSidebar()"
+              class="lg:hidden size-11 flex items-center justify-center rounded-xl ring-1 ring-border cursor-pointer bg-white text-secondary hover:text-foreground"
+            >
+              <i data-lucide="menu" class="size-6"></i>
+            </button>
+            <div class="hidden md:flex flex-col">
+              <h2 class="font-bold text-2xl text-foreground">
+                Doctor Schedules
+              </h2>
+              <p class="text-secondary text-sm">Welcome back, Dr. House</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Add Doctor Button -->
+            <button
+              title="test"
+              class="hidden md:flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl font-bold hover:bg-primary-hover transition-colors shadow-lg shadow-primary/20 cursor-pointer mr-2"
+            >
+              <i data-lucide="plus" class="size-4"></i>
+              Add Doctor
+            </button>
+
+            <button
+              title="test"
+              onclick="openSearchModal()"
+              class="size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary hover:text-primary transition-all cursor-pointer bg-white text-secondary"
+            >
+              <i data-lucide="search" class="size-5"></i>
+            </button>
+            <button
+              title="test"
+              class="size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary hover:text-primary transition-all cursor-pointer bg-white text-secondary relative"
+            >
+              <i data-lucide="bell" class="size-5"></i>
+              <span
+                class="absolute top-2.5 right-2.5 size-2 bg-error rounded-full ring-2 ring-white"
+              ></span>
+            </button>
+            <div
+              class="hidden md:flex items-center gap-3 pl-4 border-l border-border ml-2"
+            >
+              <div class="text-right">
+                <p class="font-bold text-sm text-foreground">
+                  Dr. Gregory House
+                </p>
+                <p class="text-secondary text-xs font-medium">
+                  Head of Diagnostics
+                </p>
+              </div>
+              <img
+                title="test"
+                src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop"
+                class="size-11 rounded-full object-cover ring-2 ring-border"
+              />
+            </div>
+          </div>
+        </header>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-5 md:p-8">
+          <div class="flex flex-col gap-6">
+            <!-- Filter Toolbar -->
+            <div
+              class="bg-white border border-border rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm"
+            >
+              <div class="flex items-center gap-3 w-full md:w-auto">
+                <div class="p-2 bg-primary/10 rounded-lg text-primary">
+                  <i data-lucide="filter" class="size-5"></i>
+                </div>
+                <span class="font-bold text-foreground"
+                  >Filter by Polyclinic:</span
+                >
+              </div>
+
+              <div class="flex items-center gap-3 w-full md:w-auto">
+                <div class="relative w-full md:w-64">
+                  <select
+                    title="test"
+                    class="w-full appearance-none bg-muted border border-border text-foreground text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer font-medium hover:bg-muted/80 transition-colors"
+                  >
+                    <option value="all">All Departments</option>
+                    <option value="surgery">Surgery</option>
+                    <option value="cardiology">Cardiology</option>
+                    <option value="pediatrics">Pediatrics</option>
+                    <option value="neurology">Neurology</option>
+                    <option value="orthopedics">Orthopedics</option>
+                    <option value="dermatology">Dermatology</option>
+                    <option value="general">General Medicine</option>
+                  </select>
+                  <i
+                    data-lucide="chevron-down"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-secondary pointer-events-none"
+                  ></i>
+                </div>
+                <button
+                  title="test"
+                  class="p-2.5 border border-border rounded-xl text-secondary hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  title="Grid View"
+                >
+                  <i data-lucide="layout-grid" class="size-5"></i>
+                </button>
+                <button
+                  title="test"
+                  class="p-2.5 border border-border rounded-xl text-secondary hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  title="List View"
+                >
+                  <i data-lucide="list" class="size-5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Doctor Grid -->
+            <div
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+            >
+              <!-- Card 1: Cardiology -->
+              <div
+                class="bg-white border border-border rounded-3xl p-5 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:border-primary/30 group flex flex-col gap-4 relative overflow-hidden"
+              >
+                <div
+                  class="absolute top-0 right-0 p-5 opacity-[0.03] group-hover:opacity-10 transition-opacity"
+                >
+                  <i data-lucide="heart-pulse" class="size-32 text-primary"></i>
+                </div>
+
+                <div class="flex items-start justify-between z-10">
+                  <div class="relative">
+                    <img
+                      title="test"
+                      src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=200&h=200&fit=crop"
+                      class="size-16 rounded-2xl object-cover shadow-md ring-2 ring-white"
+                    />
+                    <span
+                      class="absolute -bottom-1 -right-1 size-4 bg-success border-2 border-white rounded-full"
+                    ></span>
+                  </div>
+                  <span
+                    class="bg-success/10 text-success text-xs font-bold px-2.5 py-1 rounded-full border border-success/10"
+                    >Available</span
+                  >
+                </div>
+
+                <div class="z-10 mt-1">
+                  <h3 class="font-bold text-lg text-foreground leading-tight">
+                    Dr. James Wilson
+                  </h3>
+                  <p class="text-primary font-medium text-sm mt-0.5">
+                    Cardiology
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2 mt-1 z-10">
+                  <div
+                    class="flex items-center gap-2 text-sm text-secondary bg-muted/50 rounded-xl px-3 py-2 border border-transparent group-hover:border-border transition-colors"
+                  >
+                    <i data-lucide="clock" class="size-4 text-primary"></i>
+                    <span class="font-medium">09:00 AM - 02:00 PM</span>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-center justify-between border-t border-border pt-4 mt-auto z-10"
+                >
+                  <div class="flex flex-col">
+                    <span
+                      class="text-[10px] text-secondary font-bold uppercase tracking-wider"
+                      >Availability</span
+                    >
+                    <div class="flex items-baseline gap-1">
+                      <span class="font-bold text-foreground text-lg">8</span>
+                      <span class="text-xs text-secondary font-medium"
+                        >slots left</span
+                      >
+                    </div>
+                  </div>
+                  <button
+                    title="test"
+                    class="bg-foreground text-white size-10 rounded-xl flex items-center justify-center hover:bg-primary transition-all duration-300 cursor-pointer shadow-lg shadow-foreground/10 group-hover:shadow-primary/30 group-hover:scale-105"
+                  >
+                    <i data-lucide="calendar-plus" class="size-5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card 2: Pediatrics -->
+              <div
+                class="bg-white border border-border rounded-3xl p-5 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:border-primary/30 group flex flex-col gap-4 relative overflow-hidden"
+              >
+                <div
+                  class="absolute top-0 right-0 p-5 opacity-[0.03] group-hover:opacity-10 transition-opacity"
+                >
+                  <i data-lucide="baby" class="size-32 text-primary"></i>
+                </div>
+
+                <div class="flex items-start justify-between z-10">
+                  <div class="relative">
+                    <img
+                      title="test"
+                      src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=200&h=200&fit=crop"
+                      class="size-16 rounded-2xl object-cover shadow-md ring-2 ring-white"
+                    />
+                    <span
+                      class="absolute -bottom-1 -right-1 size-4 bg-warning border-2 border-white rounded-full"
+                    ></span>
+                  </div>
+                  <span
+                    class="bg-warning/10 text-warning text-xs font-bold px-2.5 py-1 rounded-full border border-warning/10"
+                    >On Break</span
+                  >
+                </div>
+
+                <div class="z-10 mt-1">
+                  <h3 class="font-bold text-lg text-foreground leading-tight">
+                    Dr. Lisa Cuddy
+                  </h3>
+                  <p class="text-primary font-medium text-sm mt-0.5">
+                    Pediatrics
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2 mt-1 z-10">
+                  <div
+                    class="flex items-center gap-2 text-sm text-secondary bg-muted/50 rounded-xl px-3 py-2 border border-transparent group-hover:border-border transition-colors"
+                  >
+                    <i data-lucide="clock" class="size-4 text-primary"></i>
+                    <span class="font-medium">11:00 AM - 04:00 PM</span>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-center justify-between border-t border-border pt-4 mt-auto z-10"
+                >
+                  <div class="flex flex-col">
+                    <span
+                      class="text-[10px] text-secondary font-bold uppercase tracking-wider"
+                      >Availability</span
+                    >
+                    <div class="flex items-baseline gap-1">
+                      <span class="font-bold text-foreground text-lg">14</span>
+                      <span class="text-xs text-secondary font-medium"
+                        >slots left</span
+                      >
+                    </div>
+                  </div>
+                  <button
+                    title="test"
+                    class="bg-white border border-border text-foreground size-10 rounded-xl flex items-center justify-center hover:bg-foreground hover:text-white hover:border-foreground transition-all duration-300 cursor-pointer shadow-sm group-hover:shadow-lg"
+                  >
+                    <i data-lucide="arrow-right" class="size-5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card 3: Surgery -->
+              <div
+                class="bg-white border border-border rounded-3xl p-5 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:border-primary/30 group flex flex-col gap-4 relative overflow-hidden"
+              >
+                <div
+                  class="absolute top-0 right-0 p-5 opacity-[0.03] group-hover:opacity-10 transition-opacity"
+                >
+                  <i data-lucide="scalpel" class="size-32 text-primary"></i>
+                </div>
+
+                <div class="flex items-start justify-between z-10">
+                  <div class="relative">
+                    <img
+                      title="test"
+                      src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=200&h=200&fit=crop"
+                      class="size-16 rounded-2xl object-cover shadow-md ring-2 ring-white"
+                    />
+                    <span
+                      class="absolute -bottom-1 -right-1 size-4 bg-error border-2 border-white rounded-full"
+                    ></span>
+                  </div>
+                  <span
+                    class="bg-error/10 text-error text-xs font-bold px-2.5 py-1 rounded-full border border-error/10"
+                    >In Surgery</span
+                  >
+                </div>
+
+                <div class="z-10 mt-1">
+                  <h3 class="font-bold text-lg text-foreground leading-tight">
+                    Dr. Eric Foreman
+                  </h3>
+                  <p class="text-primary font-medium text-sm mt-0.5">
+                    Neurology Surgery
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2 mt-1 z-10">
+                  <div
+                    class="flex items-center gap-2 text-sm text-secondary bg-muted/50 rounded-xl px-3 py-2 border border-transparent group-hover:border-border transition-colors"
+                  >
+                    <i data-lucide="clock" class="size-4 text-primary"></i>
+                    <span class="font-medium">08:00 AM - 06:00 PM</span>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-center justify-between border-t border-border pt-4 mt-auto z-10"
+                >
+                  <div class="flex flex-col">
+                    <span
+                      class="text-[10px] text-secondary font-bold uppercase tracking-wider"
+                      >Availability</span
+                    >
+                    <div class="flex items-baseline gap-1">
+                      <span class="font-bold text-error text-lg">0</span>
+                      <span class="text-xs text-secondary font-medium"
+                        >slots left</span
+                      >
+                    </div>
+                  </div>
+                  <button
+                    title="test"
+                    class="bg-muted text-secondary size-10 rounded-xl flex items-center justify-center cursor-not-allowed opacity-70"
+                  >
+                    <i data-lucide="lock" class="size-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card 4: Immunology -->
+              <div
+                class="bg-white border border-border rounded-3xl p-5 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:border-primary/30 group flex flex-col gap-4 relative overflow-hidden"
+              >
+                <div
+                  class="absolute top-0 right-0 p-5 opacity-[0.03] group-hover:opacity-10 transition-opacity"
+                >
+                  <i data-lucide="dna" class="size-32 text-primary"></i>
+                </div>
+
+                <div class="flex items-start justify-between z-10">
+                  <div class="relative">
+                    <img
+                      title="test"
+                      src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=200&h=200&fit=crop"
+                      class="size-16 rounded-2xl object-cover shadow-md ring-2 ring-white"
+                    />
+                    <span
+                      class="absolute -bottom-1 -right-1 size-4 bg-success border-2 border-white rounded-full"
+                    ></span>
+                  </div>
+                  <span
+                    class="bg-success/10 text-success text-xs font-bold px-2.5 py-1 rounded-full border border-success/10"
+                    >Available</span
+                  >
+                </div>
+
+                <div class="z-10 mt-1">
+                  <h3 class="font-bold text-lg text-foreground leading-tight">
+                    Dr. Allison Cameron
+                  </h3>
+                  <p class="text-primary font-medium text-sm mt-0.5">
+                    Immunology
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2 mt-1 z-10">
+                  <div
+                    class="flex items-center gap-2 text-sm text-secondary bg-muted/50 rounded-xl px-3 py-2 border border-transparent group-hover:border-border transition-colors"
+                  >
+                    <i data-lucide="clock" class="size-4 text-primary"></i>
+                    <span class="font-medium">08:30 AM - 01:30 PM</span>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-center justify-between border-t border-border pt-4 mt-auto z-10"
+                >
+                  <div class="flex flex-col">
+                    <span
+                      class="text-[10px] text-secondary font-bold uppercase tracking-wider"
+                      >Availability</span
+                    >
+                    <div class="flex items-baseline gap-1">
+                      <span class="font-bold text-foreground text-lg">22</span>
+                      <span class="text-xs text-secondary font-medium"
+                        >slots left</span
+                      >
+                    </div>
+                  </div>
+                  <button
+                    title="test"
+                    class="bg-white border border-border text-foreground size-10 rounded-xl flex items-center justify-center hover:bg-foreground hover:text-white hover:border-foreground transition-all duration-300 cursor-pointer shadow-sm group-hover:shadow-lg"
+                  >
+                    <i data-lucide="arrow-right" class="size-5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card 5: Intensive Care -->
+              <div
+                class="bg-white border border-border rounded-3xl p-5 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:border-primary/30 group flex flex-col gap-4 relative overflow-hidden"
+              >
+                <div
+                  class="absolute top-0 right-0 p-5 opacity-[0.03] group-hover:opacity-10 transition-opacity"
+                >
+                  <i data-lucide="activity" class="size-32 text-primary"></i>
+                </div>
+
+                <div class="flex items-start justify-between z-10">
+                  <div class="relative">
+                    <img
+                      title="test"
+                      src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=200&h=200&fit=crop"
+                      class="size-16 rounded-2xl object-cover shadow-md ring-2 ring-white"
+                    />
+                    <span
+                      class="absolute -bottom-1 -right-1 size-4 bg-success border-2 border-white rounded-full"
+                    ></span>
+                  </div>
+                  <span
+                    class="bg-success/10 text-success text-xs font-bold px-2.5 py-1 rounded-full border border-success/10"
+                    >Available</span
+                  >
+                </div>
+
+                <div class="z-10 mt-1">
+                  <h3 class="font-bold text-lg text-foreground leading-tight">
+                    Dr. Robert Chase
+                  </h3>
+                  <p class="text-primary font-medium text-sm mt-0.5">
+                    Intensive Care
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2 mt-1 z-10">
+                  <div
+                    class="flex items-center gap-2 text-sm text-secondary bg-muted/50 rounded-xl px-3 py-2 border border-transparent group-hover:border-border transition-colors"
+                  >
+                    <i data-lucide="clock" class="size-4 text-primary"></i>
+                    <span class="font-medium">10:00 AM - 06:00 PM</span>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-center justify-between border-t border-border pt-4 mt-auto z-10"
+                >
+                  <div class="flex flex-col">
+                    <span
+                      class="text-[10px] text-secondary font-bold uppercase tracking-wider"
+                      >Availability</span
+                    >
+                    <div class="flex items-baseline gap-1">
+                      <span class="font-bold text-foreground text-lg">5</span>
+                      <span class="text-xs text-secondary font-medium"
+                        >slots left</span
+                      >
+                    </div>
+                  </div>
+                  <button
+                    title="test"
+                    class="bg-foreground text-white size-10 rounded-xl flex items-center justify-center hover:bg-primary transition-all duration-300 cursor-pointer shadow-lg shadow-foreground/10 group-hover:shadow-primary/30 group-hover:scale-105"
+                  >
+                    <i data-lucide="calendar-plus" class="size-5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card 6: Orthopedics -->
+              <div
+                class="bg-white border border-border rounded-3xl p-5 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:border-primary/30 group flex flex-col gap-4 relative overflow-hidden"
+              >
+                <div
+                  class="absolute top-0 right-0 p-5 opacity-[0.03] group-hover:opacity-10 transition-opacity"
+                >
+                  <i data-lucide="bone" class="size-32 text-primary"></i>
+                </div>
+
+                <div class="flex items-start justify-between z-10">
+                  <div class="relative">
+                    <img
+                      title="test"
+                      src="https://images.unsplash.com/photo-1527613426441-4da17471b66d?w=200&h=200&fit=crop"
+                      class="size-16 rounded-2xl object-cover shadow-md ring-2 ring-white"
+                    />
+                    <span
+                      class="absolute -bottom-1 -right-1 size-4 bg-secondary border-2 border-white rounded-full"
+                    ></span>
+                  </div>
+                  <span
+                    class="bg-secondary/10 text-secondary text-xs font-bold px-2.5 py-1 rounded-full border border-secondary/10"
+                    >Off Duty</span
+                  >
+                </div>
+
+                <div class="z-10 mt-1">
+                  <h3 class="font-bold text-lg text-foreground leading-tight">
+                    Dr. Sarah Reese
+                  </h3>
+                  <p class="text-primary font-medium text-sm mt-0.5">
+                    Orthopedics
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2 mt-1 z-10">
+                  <div
+                    class="flex items-center gap-2 text-sm text-secondary bg-muted/50 rounded-xl px-3 py-2 border border-transparent group-hover:border-border transition-colors"
+                  >
+                    <i data-lucide="clock" class="size-4 text-primary"></i>
+                    <span class="font-medium">Tue, Thu, Fri</span>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-center justify-between border-t border-border pt-4 mt-auto z-10"
+                >
+                  <div class="flex flex-col">
+                    <span
+                      class="text-[10px] text-secondary font-bold uppercase tracking-wider"
+                      >Next Slot</span
+                    >
+                    <div class="flex items-baseline gap-1">
+                      <span class="font-bold text-secondary text-lg">Tue</span>
+                      <span class="text-xs text-secondary font-medium"
+                        >09:00 AM</span
+                      >
+                    </div>
+                  </div>
+                  <button
+                    title="test"
+                    class="bg-white border border-border text-foreground size-10 rounded-xl flex items-center justify-center hover:bg-foreground hover:text-white hover:border-foreground transition-all duration-300 cursor-pointer shadow-sm group-hover:shadow-lg"
+                  >
+                    <i data-lucide="arrow-right" class="size-5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card 7: General Medicine -->
+              <div
+                class="bg-white border border-border rounded-3xl p-5 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:border-primary/30 group flex flex-col gap-4 relative overflow-hidden"
+              >
+                <div
+                  class="absolute top-0 right-0 p-5 opacity-[0.03] group-hover:opacity-10 transition-opacity"
+                >
+                  <i data-lucide="stethoscope" class="size-32 text-primary"></i>
+                </div>
+
+                <div class="flex items-start justify-between z-10">
+                  <div class="relative">
+                    <img
+                      title="test"
+                      src="https://images.unsplash.com/photo-1612531386530-97286d74c2ea?w=200&h=200&fit=crop"
+                      class="size-16 rounded-2xl object-cover shadow-md ring-2 ring-white"
+                    />
+                    <span
+                      class="absolute -bottom-1 -right-1 size-4 bg-success border-2 border-white rounded-full"
+                    ></span>
+                  </div>
+                  <span
+                    class="bg-success/10 text-success text-xs font-bold px-2.5 py-1 rounded-full border border-success/10"
+                    >Available</span
+                  >
+                </div>
+
+                <div class="z-10 mt-1">
+                  <h3 class="font-bold text-lg text-foreground leading-tight">
+                    Dr. John Dorian
+                  </h3>
+                  <p class="text-primary font-medium text-sm mt-0.5">
+                    General Medicine
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2 mt-1 z-10">
+                  <div
+                    class="flex items-center gap-2 text-sm text-secondary bg-muted/50 rounded-xl px-3 py-2 border border-transparent group-hover:border-border transition-colors"
+                  >
+                    <i data-lucide="clock" class="size-4 text-primary"></i>
+                    <span class="font-medium">07:00 AM - 03:00 PM</span>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-center justify-between border-t border-border pt-4 mt-auto z-10"
+                >
+                  <div class="flex flex-col">
+                    <span
+                      class="text-[10px] text-secondary font-bold uppercase tracking-wider"
+                      >Availability</span
+                    >
+                    <div class="flex items-baseline gap-1">
+                      <span class="font-bold text-foreground text-lg">18</span>
+                      <span class="text-xs text-secondary font-medium"
+                        >slots left</span
+                      >
+                    </div>
+                  </div>
+                  <button
+                    title="test"
+                    class="bg-foreground text-white size-10 rounded-xl flex items-center justify-center hover:bg-primary transition-all duration-300 cursor-pointer shadow-lg shadow-foreground/10 group-hover:shadow-primary/30 group-hover:scale-105"
+                  >
+                    <i data-lucide="calendar-plus" class="size-5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card 8: Dermatology -->
+              <div
+                class="bg-white border border-border rounded-3xl p-5 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:border-primary/30 group flex flex-col gap-4 relative overflow-hidden"
+              >
+                <div
+                  class="absolute top-0 right-0 p-5 opacity-[0.03] group-hover:opacity-10 transition-opacity"
+                >
+                  <i data-lucide="scan-face" class="size-32 text-primary"></i>
+                </div>
+
+                <div class="flex items-start justify-between z-10">
+                  <div class="relative">
+                    <img
+                      title="test"
+                      src="https://images.unsplash.com/photo-1651008376811-b90baee60c1f?w=200&h=200&fit=crop"
+                      class="size-16 rounded-2xl object-cover shadow-md ring-2 ring-white"
+                    />
+                    <span
+                      class="absolute -bottom-1 -right-1 size-4 bg-success border-2 border-white rounded-full"
+                    ></span>
+                  </div>
+                  <span
+                    class="bg-success/10 text-success text-xs font-bold px-2.5 py-1 rounded-full border border-success/10"
+                    >Available</span
+                  >
+                </div>
+
+                <div class="z-10 mt-1">
+                  <h3 class="font-bold text-lg text-foreground leading-tight">
+                    Dr. Elliot Reid
+                  </h3>
+                  <p class="text-primary font-medium text-sm mt-0.5">
+                    Dermatology
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2 mt-1 z-10">
+                  <div
+                    class="flex items-center gap-2 text-sm text-secondary bg-muted/50 rounded-xl px-3 py-2 border border-transparent group-hover:border-border transition-colors"
+                  >
+                    <i data-lucide="clock" class="size-4 text-primary"></i>
+                    <span class="font-medium">10:00 AM - 05:00 PM</span>
+                  </div>
+                </div>
+
+                <div
+                  class="flex items-center justify-between border-t border-border pt-4 mt-auto z-10"
+                >
+                  <div class="flex flex-col">
+                    <span
+                      class="text-[10px] text-secondary font-bold uppercase tracking-wider"
+                      >Availability</span
+                    >
+                    <div class="flex items-baseline gap-1">
+                      <span class="font-bold text-foreground text-lg">6</span>
+                      <span class="text-xs text-secondary font-medium"
+                        >slots left</span
+                      >
+                    </div>
+                  </div>
+                  <button
+                    title="test"
+                    class="bg-foreground text-white size-10 rounded-xl flex items-center justify-center hover:bg-primary transition-all duration-300 cursor-pointer shadow-lg shadow-foreground/10 group-hover:shadow-primary/30 group-hover:scale-105"
+                  >
+                    <i data-lucide="calendar-plus" class="size-5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Search Modal -->
+    <div
+      id="search-modal"
+      class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-3xl w-full max-w-2xl max-h-[80vh] overflow-hidden shadow-2xl flex flex-col"
+      >
+        <div class="p-4 border-b border-border">
+          <div
+            class="flex items-center gap-3 bg-muted rounded-xl px-4 ring-1 ring-transparent focus-within:ring-primary transition-all"
+          >
+            <i data-lucide="search" class="size-5 text-secondary"></i>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Search patients, doctors, or medicines..."
+              class="flex-1 py-3 bg-transparent outline-none text-foreground placeholder:text-secondary/60"
+            />
+            <button
+              title="test"
+              onclick="closeSearchModal()"
+              class="p-1 rounded-md hover:bg-white cursor-pointer"
+            >
+              <i data-lucide="x" class="size-4 text-secondary"></i>
+            </button>
+          </div>
+        </div>
+        <div class="p-4 overflow-y-auto">
+          <p
+            class="text-xs font-bold text-secondary uppercase tracking-wider mb-3 px-2"
+          >
+            Quick Access
+          </p>
+          <div class="flex flex-col gap-2">
+            <a
+              href="#"
+              class="flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-all group"
+            >
+              <div
+                class="size-10 bg-primary/10 rounded-xl flex items-center justify-center group-hover:bg-white transition-colors"
+              >
+                <i data-lucide="user" class="size-5 text-primary"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-medium truncate text-foreground">
+                  Patient Admissions
+                </p>
+                <p class="text-sm text-secondary truncate">Recent check-ins</p>
+              </div>
+            </a>
+            <a
+              href="#"
+              class="flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-all group"
+            >
+              <div
+                class="size-10 bg-success/10 rounded-xl flex items-center justify-center group-hover:bg-white transition-colors"
+              >
+                <i data-lucide="file-text" class="size-5 text-success"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-medium truncate text-foreground">Lab Reports</p>
+                <p class="text-sm text-secondary truncate">Pending review</p>
+              </div>
+            </a>
+            <a
+              href="#"
+              class="flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-all group"
+            >
+              <div
+                class="size-10 bg-warning/10 rounded-xl flex items-center justify-center group-hover:bg-white transition-colors"
+              >
+                <i data-lucide="pill" class="size-5 text-warning"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-medium truncate text-foreground">
+                  Pharmacy Inventory
+                </p>
+                <p class="text-sm text-secondary truncate">Stock management</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Restock Action Modal (Hidden by default) -->
+    <div
+      id="restock-modal"
+      class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl p-6 text-center"
+      >
+        <div
+          class="size-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 text-primary"
+        >
+          <i data-lucide="package-plus" class="size-7"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2 text-foreground">Restock Request</h3>
+        <p class="text-secondary text-sm mb-6">
+          Confirm restock order for
+          <span id="restock-item-name" class="font-semibold text-foreground"
+            >Medicine</span
+          >? Current stock:
+          <span id="restock-count" class="font-mono bg-muted px-1 rounded"
+            >0</span
+          >
+        </p>
+
+        <div class="flex gap-3">
+          <button
+            title="test"
+            onclick="closeRestockModal()"
+            class="flex-1 py-3 rounded-xl font-semibold text-secondary hover:bg-muted transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            title="test"
+            onclick="confirmRestock()"
+            class="flex-1 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover shadow-lg shadow-primary/30 transition-all cursor-pointer"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Not Found Modal -->
+    <div
+      id="page-not-found-modal"
+      class="fixed inset-0 bg-black/50 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl"
+      >
+        <div
+          class="size-14 bg-muted rounded-full flex items-center justify-center mx-auto mb-4"
+        >
+          <i data-lucide="file-warning" class="size-7 text-secondary"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2 text-foreground">
+          Page Not Connected
+        </h3>
+        <p class="text-secondary text-sm mb-6">
+          This demo only includes the Dashboard Overview. Other pages are
+          placeholders.
+        </p>
+        <button
+          title="test"
+          onclick="document.getElementById('page-not-found-modal').classList.add('hidden')"
+          class="w-full py-3 bg-foreground text-white rounded-xl font-bold cursor-pointer hover:opacity-90 transition-opacity"
+        >
+          Understood
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // 1. Sidebar Toggle
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
+        sidebar.classList.toggle("-translate-x-full");
+        overlay.classList.toggle("hidden");
+      }
+
+      // 2. Search Modal
+      function openSearchModal() {
+        const modal = document.getElementById("search-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => document.getElementById("search-input").focus(), 100);
+      }
+
+      function closeSearchModal() {
+        const modal = document.getElementById("search-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      // Close search on click outside
+      document
+        .getElementById("search-modal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeSearchModal();
+        });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeSearchModal();
+          closeRestockModal();
+          document
+            .getElementById("page-not-found-modal")
+            .classList.add("hidden");
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+          e.preventDefault();
+          openSearchModal();
+        }
+      });
+
+      // 3. Restock Modal Logic
+      function showRestockModal(name, count) {
+        document.getElementById("restock-item-name").textContent = name;
+        document.getElementById("restock-count").textContent = count;
+        const modal = document.getElementById("restock-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function closeRestockModal() {
+        const modal = document.getElementById("restock-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function confirmRestock() {
+        closeRestockModal();
+        showToast("Restock request sent successfully", "success");
+      }
+
+      // 4. Toast Notification
+      function showToast(msg, type = "success") {
+        document.getElementById("toast")?.remove();
+        const t = document.createElement("div");
+        t.id = "toast";
+        const bgClass = type === "success" ? "bg-foreground" : "bg-error";
+        const icon = type === "success" ? "check-circle" : "alert-circle";
+
+        t.className = `fixed top-4 right-4 ${bgClass} text-white px-5 py-3 rounded-xl z-[200] transition-all duration-300 opacity-0 translate-y-[-20px] shadow-xl flex items-center gap-3 font-medium`;
+        t.innerHTML = `<i data-lucide="${icon}" class="size-5"></i><span>${msg}</span>`;
+
+        document.body.appendChild(t);
+        lucide.createIcons();
+
+        requestAnimationFrame(() => {
+          t.classList.remove("opacity-0", "translate-y-[-20px]");
+          t.classList.add("opacity-100", "translate-y-0");
+        });
+
+        setTimeout(() => {
+          t.classList.add("opacity-0", "translate-y-[-20px]");
+          t.classList.remove("opacity-100", "translate-y-0");
+          setTimeout(() => t.remove(), 300);
+        }, 3000);
+      }
+
+      // 5. Initialize Chart
+      document.addEventListener("DOMContentLoaded", function () {
+        // Links handling
+        document.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", function (e) {
+            if (this.getAttribute("href") === "#") {
+              e.preventDefault();
+              if (!this.classList.contains("active")) {
+                // Don't show modal for current active page
+                document
+                  .getElementById("page-not-found-modal")
+                  .classList.remove("hidden");
+              }
+            }
+          });
+        });
+
+        const chartCanvas = document.getElementById("visitsChart");
+        if (chartCanvas) {
+          const ctx = chartCanvas.getContext("2d");
+
+          // Gradient for the chart
+          const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+          gradient.addColorStop(0, "rgba(14, 165, 233, 0.2)"); // Primary color low opacity
+          gradient.addColorStop(1, "rgba(14, 165, 233, 0)");
+
+          new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+              datasets: [
+                {
+                  label: "Patient Visits",
+                  data: [120, 145, 132, 190, 210, 180, 150],
+                  borderColor: "#0EA5E9",
+                  backgroundColor: gradient,
+                  borderWidth: 3,
+                  pointBackgroundColor: "#ffffff",
+                  pointBorderColor: "#0EA5E9",
+                  pointBorderWidth: 2,
+                  pointRadius: 4,
+                  pointHoverRadius: 6,
+                  fill: true,
+                  tension: 0.4,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: "#0F172A",
+                  padding: 12,
+                  titleFont: { family: "'Lexend Deca', sans-serif", size: 13 },
+                  bodyFont: { family: "'Lexend Deca', sans-serif", size: 13 },
+                  cornerRadius: 10,
+                  displayColors: false,
+                },
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  grid: { color: "#F1F5F9", drawBorder: false },
+                  ticks: {
+                    font: { family: "'Lexend Deca', sans-serif" },
+                    color: "#64748B",
+                  },
+                },
+                x: {
+                  grid: { display: false },
+                  ticks: {
+                    font: { family: "'Lexend Deca', sans-serif" },
+                    color: "#64748B",
+                  },
+                },
+              },
+            },
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
